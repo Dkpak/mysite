@@ -1,0 +1,208 @@
+/* =========================================
+   1. GLOBAL RESET & ANIMATIONS
+   ========================================= */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { width: 100%; overflow-x: hidden; }
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f0f2f5; /* Default Background */
+    color: #333;
+    display: flex; justify-content: center;
+    min-height: 100vh; width: 100%; max-width: 100%;
+    overflow-x: hidden; padding: 20px;
+    transition: background 0.4s ease;
+    position: relative; overscroll-behavior-y: none;
+}
+
+/* Background Layers */
+.theme-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; display: none; pointer-events: none; overflow: hidden; }
+
+/* Keyframes */
+@keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes popIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes floatBlob { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(50px, -50px) scale(1.2); } }
+@keyframes starsMove { from { transform: translateY(0); } to { transform: translateY(-1000px); } }
+@keyframes auroraMove { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+@keyframes cyberScroll { 0% { background-position: 0 0; } 100% { background-position: 50px 50px; } }
+
+/* =========================================
+   2. GENERAL LAYOUT (Base Styles)
+   ========================================= */
+.app-container { width: 100%; max-width: 1000px; margin: 0 auto; transition: transform 0.4s ease; position: relative; z-index: 5; }
+
+.main-header { text-align: center; margin-bottom: 20px; position: relative; }
+.main-header h1 { color: #2c3e50; font-size: 2.2rem; font-weight: 800; }
+.menu-btn { position: absolute; left: 0; top: 5px; font-size: 1.8rem; cursor: pointer; color: #2c3e50; transition: 0.3s; }
+
+.app-card { background-color: #34495e; color: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: 0.3s; overflow: visible; }
+.card-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+/* Slider & Tools */
+.slider-viewport { overflow: hidden; width: 100%; }
+.slider-track { display: flex; width: 200%; transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); }
+.tools-page { width: 50%; padding: 5px; }
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; }
+
+.tool-btn { background-color: #444; height: 110px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; position: relative; color: white; }
+.tool-btn:hover { transform: translateY(-5px); filter: brightness(1.2); }
+.tool-btn i { font-size: 2rem; margin-bottom: 10px; }
+
+/* Tool Colors */
+.btn-merge { background: #3498db; } .btn-split { background: #e67e22; } .btn-compre { background: #9b59b6; }
+.btn-compresss { background: #1abc9c; } .btn-rotate { background: #e84393; } .btn-protect { background: #34495e; border: 1px solid #777; }
+.btn-word { background: #2980b9; } .btn-img { background: #c0392b; } .btn-odd, .btn-even, .btn-rearrange { background: #7f8c8d; }
+
+/* UI Elements */
+.nav-arrow { background: rgba(255,255,255,0.15); border: none; color: white; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; transition: 0.3s; }
+.nav-arrow.disabled { opacity: 0.2; }
+
+.file-list-box { background: rgba(0,0,0,0.25); padding: 12px; border-radius: 8px; margin: 20px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; display: block; }
+#options-panel { display: none; background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+.styled-input, select { width: 100%; padding: 12px; border-radius: 8px; border: none; margin-top: 5px; background: #fff; font-size: 1rem; }
+.action-btn { width: 100%; padding: 14px; background: #2ecc71; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; }
+
+/* --- THE DROP ZONE (Default) --- */
+.drop-zone { margin-top: 25px; border: 2px dashed #bdc3c7; border-radius: 15px; padding: 30px; text-align: center; color: #7f8c8d; cursor: pointer; background: #ecf0f1; transition: 0.3s; }
+
+/* Switch Toggle */
+.switch-toggle { display: flex; background: #222; border-radius: 6px; overflow: hidden; margin-top: 5px; }
+.switch-toggle label { flex: 1; text-align: center; padding: 8px; cursor: pointer; color: #aaa; }
+.switch-toggle input { display: none; }
+.switch-toggle input:checked + label { background: #2ecc71; color: white; }
+
+/* Navigation & Modal */
+.sidenav { height: 100%; width: 0; position: fixed; top: 0; left: 0; background-color: #2c3e50; overflow-x: hidden; transition: 0.4s; padding-top: 60px; z-index: 1000; box-shadow: 2px 0 10px rgba(0,0,0,0.5); }
+.nav-content { padding-left: 20px; }
+.sidenav h2 { color: #fff; margin-bottom: 20px; font-size: 1.5rem; }
+.sidenav a { padding: 10px 20px 10px 0; text-decoration: none; font-size: 1.1rem; color: #bdc3c7; display: block; transition: 0.3s; }
+.sidenav a:hover { color: #ecf0f1; padding-left: 10px; }
+.sidenav .closebtn { position: absolute; top: 10px; right: 20px; font-size: 2.5rem; color: #ccc; cursor: pointer; }
+
+.modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); transition: opacity 0.3s ease; }
+.modal-content { background: #2c3e50; margin: 10vh auto; padding: 25px; border-radius: 15px; width: 90%; max-width: 450px; color: white; max-height: 85vh; overflow-y: auto; position: relative; }
+.close-modal { position: absolute; right: 20px; top: 15px; font-size: 28px; cursor: pointer; color: #ccc; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 15px; margin-top: 20px; }
+.theme-card { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 10px; border: 1px solid transparent; transition: 0.2s; }
+.theme-card:hover { border-color: #fff; transform: scale(1.02); }
+.dot { width: 18px; height: 18px; border-radius: 50%; }
+
+.app-footer { text-align: center; margin-top: 20px; font-size: 0.8rem; opacity: 0.6; letter-spacing: 1px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px; }
+@media(max-width: 600px) { .tools-grid { grid-template-columns: repeat(2, 1fr); } }
+
+
+/* =========================================
+   3. THEME OVERRIDES (Must come last!)
+   ========================================= */
+
+/* --- INVERTED --- */
+body.t-inverted { background-color: #ffffff; color: #111; }
+body.t-inverted .app-card { background-color: #f8f9fa; color: #222; box-shadow: 0 4px 12px rgba(0,0,0,0.1); border: 1px solid #e1e4e8; }
+body.t-inverted .main-header h1 { color: #222; }
+body.t-inverted .sidenav { background-color: #f0f2f5; border-right: 1px solid #d1d5db; }
+body.t-inverted .sidenav a { color: #444; }
+body.t-inverted .sidenav a:hover { background-color: #e2e6ea; color: #000; }
+body.t-inverted .nav-arrow { background: rgba(0,0,0,0.1); color: #000; }
+body.t-inverted .styled-input { background: #fff; border: 1px solid #ccc; color: #333; }
+body.t-inverted .drop-zone { background: #fff; border-color: #ccc; color: #666; }
+body.t-inverted .modal-content { background: #fff; color: #111; border: 1px solid #ccc; }
+
+/* --- RETRO --- */
+body.t-retro { background-color: #000; color: #0f0; font-family: 'Press Start 2P', monospace; }
+body.t-retro .retro-scanlines { display: block; background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06)); background-size: 100% 2px, 3px 100%; pointer-events: none; }
+body.t-retro .app-card { background-color: #000; border: 2px solid #0f0; border-radius: 0; box-shadow: none; color: #0f0; }
+body.t-retro .main-header h1 { color: #0f0; text-shadow: 2px 2px 0px #005500; }
+body.t-retro .sidenav { background-color: #000; border-right: 4px solid #0f0; }
+body.t-retro .sidenav a { color: #0f0; font-family: 'Press Start 2P'; font-size: 0.7rem; margin-bottom: 20px; }
+body.t-retro .sidenav a:hover { background: #0f0; color: #000; }
+body.t-retro .tool-btn { background: #000; border: 2px solid #0f0; border-radius: 0; box-shadow: none; }
+body.t-retro .tool-btn:hover { background: #0f0; color: #000; transform: translateY(-2px); }
+body.t-retro .action-btn { background: #000; color: #0f0; border: 2px solid #0f0; border-radius: 0; font-family: 'Press Start 2P'; font-size: 0.8rem; }
+body.t-retro .action-btn:hover { background: #0f0; color: #000; }
+body.t-retro .drop-zone { background: #000; border: 2px dashed #0f0; border-radius: 0; color: #0f0; }
+body.t-retro .styled-input, body.t-retro select { background: #000; border: 2px solid #0f0; color: #0f0; font-family: 'Press Start 2P'; font-size: 0.7rem; border-radius: 0; }
+body.t-retro .modal-content { background: #000; border: 4px solid #0f0; color: #0f0; font-family: 'Press Start 2P'; border-radius: 0; }
+body.t-retro .switch-toggle { border: 2px solid #0f0; border-radius: 0; background: #000; }
+body.t-retro .switch-toggle input:checked + label { background: #0f0; color: #000; }
+
+/* --- SPACE --- */
+body.t-space { background-color: #050510; color: #e0e0e0; font-family: 'Segoe UI', sans-serif; }
+body.t-space .space-layer { display: block; }
+body.t-space .app-card { background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5); border-radius: 16px; color: #fff; }
+body.t-space .sidenav { background: rgba(5, 5, 10, 0.7); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-right: 1px solid rgba(255, 255, 255, 0.05); }
+body.t-space .main-header h1 { color: #fff; text-shadow: 0 0 15px rgba(100, 200, 255, 0.6); letter-spacing: 1px; }
+body.t-space .menu-btn { color: #fff; text-shadow: 0 0 10px rgba(255,255,255,0.5); }
+body.t-space .tool-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); width: auto; height: 110px; margin: 0; }
+body.t-space .tool-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(100, 200, 255, 0.5); box-shadow: 0 0 20px rgba(0, 150, 255, 0.4); transform: translateY(-5px); }
+body.t-space .tool-btn i { color: #a0cfff; text-shadow: 0 0 5px rgba(0, 100, 255, 0.5); }
+body.t-space .tool-btn span { color: #e0e0e0; text-shadow: none; position: static; width: auto; }
+body.t-space .styled-input, body.t-space select { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; border-radius: 8px; }
+body.t-space .styled-input:focus { border-color: #4facfe; outline: none; background: rgba(0, 0, 0, 0.5); }
+body.t-space .action-btn { background: linear-gradient(135deg, #0061ff 0%, #60efff 100%); border: none; color: #000; font-weight: 700; box-shadow: 0 0 15px rgba(0, 97, 255, 0.4); }
+body.t-space .action-btn:hover { box-shadow: 0 0 25px rgba(96, 239, 255, 0.6); }
+body.t-space .drop-zone { background: rgba(255, 255, 255, 0.02); border: 2px dashed rgba(255, 255, 255, 0.15); color: #a0cfff; border-radius: 12px; }
+body.t-space .modal-content { background: rgba(15, 20, 35, 0.85); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); color: #fff; }
+body.t-space .switch-toggle { background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; }
+body.t-space .switch-toggle input:checked + label { background: linear-gradient(135deg, #0061ff 0%, #60efff 100%); color: #000; font-weight: bold; }
+.stars { width: 1px; height: 1px; background: transparent; box-shadow: 10px 10px #FFF, 50px 100px #FFF, 200px 300px #FFF, 400px 50px #FFF; animation: starsMove 50s linear infinite; }
+.stars2 { width: 2px; height: 2px; background: transparent; box-shadow: 120px 200px #aaa, 400px 300px #aaa; animation: starsMove 100s linear infinite; }
+
+/* --- CYBERPUNK --- */
+body.t-cyber { background-color: #050010; color: #fff; font-family: 'Orbitron', sans-serif; }
+body.t-cyber .cyber-layer { display: block; background-color: #050010; background-image: linear-gradient(rgba(0, 255, 255, 0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 0, 255, 0.4) 1px, transparent 1px); background-size: 50px 50px; animation: cyberScroll 3s linear infinite; }
+body.t-cyber .app-card { background: rgba(20, 0, 30, 0.95); border: 2px solid #f0f; border-radius: 0; box-shadow: 0 0 20px rgba(255, 0, 255, 0.4); }
+body.t-cyber .tool-btn { background: #100020; border: 1px solid #0ff; border-radius: 0; box-shadow: 0 0 5px #0ff; }
+body.t-cyber .tool-btn:hover { background: #0ff; box-shadow: 0 0 25px #0ff; color: #000; transform: scale(1.05); }
+body.t-cyber .tool-btn i { color: #f0f; }
+body.t-cyber .tool-btn:hover i { color: #000; }
+body.t-cyber .action-btn { background: linear-gradient(90deg, #f0f, #0ff); color: #000; font-weight: bold; border: none; border-radius: 0; }
+body.t-cyber .styled-input { background: #000; border: 1px solid #f0f; color: #0ff; border-radius: 0; }
+body.t-cyber .drop-zone { border: 2px dashed #0ff; background: rgba(0,255,255,0.05); color: #f0f; border-radius: 0; }
+body.t-cyber .modal-content { background: #0b0014; border: 2px solid #0ff; color: #fff; border-radius: 0; }
+body.t-cyber .switch-toggle { background: #000; border: 1px solid #f0f; border-radius: 0; }
+body.t-cyber .switch-toggle input:checked + label { background: #0ff; color: #000; box-shadow: 0 0 10px #0ff; }
+
+/* --- WIN95 --- */
+body.t-win95 { background-color: #008080; color: #000; font-family: 'Tahoma', sans-serif; }
+body.t-win95 .app-card { background: #c0c0c0; border: 2px solid #dfdfdf; border-right-color: #000; border-bottom-color: #000; box-shadow: 4px 4px 0 #000; border-radius: 0; color: #000; }
+body.t-win95 .main-header { background: #000080; color: white; padding: 5px; margin: -32px -32px 20px -32px; border-bottom: 2px solid #dfdfdf; }
+body.t-win95 .main-header h1 { color: white; font-size: 1.2rem; margin: 0; padding-left: 10px; }
+body.t-win95 .menu-btn { color: black; background: #c0c0c0; border: 2px outset #fff; padding: 0 5px; top: 4px; right: 5px; left: auto; }
+body.t-win95 .sidenav { background: #c0c0c0; border-right: 2px outset #fff; }
+body.t-win95 .tool-btn { background: #c0c0c0; border: 2px outset #fff; border-radius: 0; height: 100px; }
+body.t-win95 .tool-btn:active { border: 2px inset #fff; }
+body.t-win95 .tool-btn i { color: #000; }
+body.t-win95 .styled-input { background: #fff; border: 2px inset #fff; border-radius: 0; color: #000; }
+body.t-win95 .action-btn { background: #c0c0c0; color: #000; border: 2px outset #fff; border-radius: 0; font-weight: bold; }
+body.t-win95 .action-btn:active { border-style: inset; }
+body.t-win95 .switch-toggle { background: #c0c0c0; border: 2px inset #fff; border-radius: 0; }
+body.t-win95 .switch-toggle input:checked + label { background: #000080; color: #fff; }
+
+/* --- BLUEPRINT --- */
+body.t-blueprint { background-color: #2962ff; color: #fff; font-family: 'Courier New', monospace; background-image: linear-gradient(rgba(255,255,255,0.2) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.2) 1px, transparent 1px); background-size: 20px 20px; }
+body.t-blueprint .app-card { background: #2962ff; border: 2px solid #fff; box-shadow: 10px 10px 0 rgba(0,0,0,0.3); border-radius: 0; }
+body.t-blueprint .tool-btn { background: transparent; border: 2px solid #fff; border-radius: 0; }
+body.t-blueprint .tool-btn:hover { background: rgba(255,255,255,0.2); }
+body.t-blueprint .tool-btn i, body.t-blueprint .tool-btn span { color: #fff; }
+body.t-blueprint .styled-input { background: transparent; border: 2px solid #fff; color: #fff; border-radius: 0; }
+body.t-blueprint .action-btn { background: #fff; color: #2962ff; border: 2px solid #fff; border-radius: 0; font-weight: bold; }
+body.t-blueprint .switch-toggle { background: transparent; border: 2px solid #fff; border-radius: 0; }
+body.t-blueprint .switch-toggle input:checked + label { background: #fff; color: #2962ff; font-weight: bold; }
+
+/* --- AURORA (AETHER) --- */
+body.t-aurora { background-color: transparent; color: #fff; font-family: 'Inter', sans-serif; }
+body.t-aurora .aurora-container { display: block; background: linear-gradient(45deg, #ff00cc, #3333ff, #ffcc00); background-size: 400% 400%; animation: auroraMove 5s ease infinite; width: 100%; height: 100%; position: absolute; z-index: 1; }
+body.t-aurora .blob { position: absolute; border-radius: 50%; filter: blur(40px); opacity: 0.8; z-index: 2; animation: floatBlob 8s infinite alternate; }
+.b1 { top: 10%; left: 10%; width: 300px; height: 300px; background: #00ffff; }
+.b2 { bottom: 20%; right: 10%; width: 400px; height: 400px; background: #ff00ff; animation-delay: -2s; }
+.b3 { bottom: 10%; left: 30%; width: 250px; height: 250px; background: #ffff00; animation-delay: -4s; }
+body.t-aurora .app-card { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); color: #fff; }
+body.t-aurora .tool-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; transition: 0.3s; }
+body.t-aurora .tool-btn:hover { background: rgba(255,255,255,0.3); transform: translateY(-5px); box-shadow: 0 0 20px #fff; }
+body.t-aurora .tool-btn i { font-size: 2.2rem; color: #fff; }
+body.t-aurora .styled-input { background: rgba(0,0,0,0.4); border: 1px solid #fff; color: #fff; border-radius: 12px; }
+body.t-aurora .action-btn { background: #fff; color: #000; border-radius: 50px; font-weight: bold; border: none; }
+body.t-aurora .switch-toggle { background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.5); border-radius: 50px; }
+body.t-aurora .switch-toggle input:checked + label { background: #fff; color: #000; }
+body.t-aurora .drop-zone { background: rgba(255,255,255,0.02); border: 2px dashed rgba(255,255,255,0.2); border-radius: 20px; color: rgba(255,255,255,0.7); }
+body.t-aurora .drop-zone:hover { background: rgba(255,255,255,0.05); border-color: #fff; color: #fff; }

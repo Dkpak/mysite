@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF Studio</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Press+Start+2P&family=Orbitron:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css?v=13">
+</head>
+<body>
+
+    <div id="space-bg" class="theme-bg space-layer">
+        <div class="stars"></div>
+        <div class="stars2"></div>
+    </div>
+    <div id="retro-bg" class="theme-bg retro-grid">
+        <div class="scanlines"></div>
+    </div>
+    <div id="aurora-bg" class="theme-bg aurora-container">
+        <div class="blob b1"></div>
+        <div class="blob b2"></div>
+        <div class="blob b3"></div>
+    </div>
+    <div id="cyber-bg" class="theme-bg cyber-layer"></div>
+
+    <div id="mySidenav" class="sidenav">
+        <a href="javascript:void(0)" class="closebtn" onclick="toggleNav(false)">&times;</a>
+        <div class="nav-content">
+            <h2 class="menu-title">MENU</h2>
+            <a href="/"><i class="fa-solid fa-layer-group"></i> Dashboard</a>
+            <a href="#" onclick="toggleSettings(true)"><i class="fa-solid fa-palette"></i> Theme Engine</a>
+        </div>
+    </div>
+
+    <div class="app-container" id="main-app">
+        
+        <header class="main-header">
+            <span class="menu-btn" onclick="toggleNav(true)">&#9776;</span>
+            <h1 id="app-title">PDF STUDIO</h1>
+        </header>
+
+        <div class="app-card">
+            
+            <div class="card-header-row">
+                <h3 id="page-indicator">Toolbox (1/2)</h3>
+                <div class="slider-nav">
+                    <button id="prev-btn" class="nav-arrow disabled"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button id="next-btn" class="nav-arrow"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+
+            <div class="slider-viewport">
+                <div class="slider-track" id="slider-track">
+                    <div class="tools-page">
+                        <div class="tools-grid">
+                            <div class="tool-btn btn-merge" data-tool="merge"><i class="fa-regular fa-file"></i><span>Merge</span></div>
+                            <div class="tool-btn btn-split" data-tool="split"><i class="fa-solid fa-scissors"></i><span>Split</span></div>
+                            <div class="tool-btn btn-compre" data-tool="extract"><i class="fa-solid fa-arrow-right-from-bracket"></i><span>Extract</span></div>
+                            <div class="tool-btn btn-compresss" data-tool="compress"><i class="fa-solid fa-minimize"></i><span>Compress</span></div>
+                            <div class="tool-btn btn-rotate" data-tool="rotate"><i class="fa-solid fa-arrows-rotate"></i><span>Rotate</span></div>
+                            <div class="tool-btn btn-protect" data-tool="security"><i class="fa-solid fa-shield-halved"></i><span>Security</span></div>
+                        </div>
+                    </div>
+                    <div class="tools-page">
+                        <div class="tools-grid">
+                            <div class="tool-btn btn-word" data-tool="word_tools"><i class="fa-solid fa-file-word"></i><span>Word</span></div>
+                            <div class="tool-btn btn-img" data-tool="img_tools"><i class="fa-regular fa-image"></i><span>Images</span></div>
+                            <div class="tool-btn btn-odd" data-tool="odd"><i class="fa-solid fa-list-ol"></i><span>Odd Pages</span></div>
+                            <div class="tool-btn btn-even" data-tool="even"><i class="fa-solid fa-list-ul"></i><span>Even Pages</span></div>
+                            <div class="tool-btn btn-rearrange" data-tool="rearrange"><i class="fa-solid fa-sort"></i><span>Sort</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="workspace" class="hidden-workspace">
+                <div id="file-list" class="file-list-box">
+                    <i class="fa-solid fa-file-circle-check"></i> <span id="filename-display">No file selected</span>
+                </div>
+
+                <div id="options-panel">
+                    <div id="mode-switch-container">
+                        <label>Operation Mode</label>
+                        <div class="switch-toggle">
+                            <input type="radio" id="mode-normal" name="mode" value="normal" checked>
+                            <label for="mode-normal" id="label-normal">Normal</label>
+                            
+                            <input type="radio" id="mode-reverse" name="mode" value="reverse">
+                            <label for="mode-reverse" id="label-reverse">Reverse</label>
+                        </div>
+                    </div>
+
+                    <div id="format-select-container">
+                        <label>Format</label>
+                        <select id="format-select" class="styled-input">
+                            <option value="jpg">JPG</option>
+                            <option value="png">PNG</option>
+                        </select>
+                    </div>
+
+                    <div id="text-input-container">
+                        <input type="text" id="user-input" placeholder="..." class="styled-input">
+                        <small id="input-help"></small>
+                    </div>
+                </div>
+
+                <div class="input-row">
+                    <input type="text" id="custom-filename" placeholder="Filename (Optional)" class="styled-input">
+                </div>
+
+                <button id="process-btn" class="action-btn">Run Process</button>
+            </div>
+            
+            <div class="app-footer">
+                Designed & Developed by Arish
+            </div>
+        </div>
+
+        <div class="drop-zone">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <h3>Drop Files Here</h3>
+        </div>
+    </div>
+
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>THEME ENGINE</h2>
+                <span class="close-modal" onclick="toggleSettings(false)">&times;</span>
+            </div>
+            
+            <div class="theme-grid">
+                <div class="theme-card" onclick="setTheme('default')"><div class="dot" style="background:#2c3e50"></div>Classic</div>
+                <div class="theme-card" onclick="setTheme('inverted')"><div class="dot" style="background:#fff; border:1px solid #000;"></div>Light</div>
+                <div class="theme-card" onclick="setTheme('retro')"><div class="dot" style="background:#000; border:1px solid #0f0;"></div>Retro</div>
+                <div class="theme-card" onclick="setTheme('space')"><div class="dot" style="background:linear-gradient(45deg, #000, #1a2a6c);"></div>Space</div>
+                <div class="theme-card" onclick="setTheme('cyber')"><div class="dot" style="background:linear-gradient(to right, #0ff, #f0f);"></div>Cyber</div>
+                <div class="theme-card" onclick="setTheme('win95')"><div class="dot" style="background:#008080;"></div>90s OS</div>
+                <div class="theme-card" onclick="setTheme('blueprint')"><div class="dot" style="background:#2962ff;"></div>Print</div>
+                
+                <div class="theme-card" onclick="setTheme('aurora')" style="grid-column: span 2; border-color: #a18cd1;">
+                    <div class="dot" style="background:linear-gradient(to right, #a18cd1, #fbc2eb);"></div> 
+                    <b>Aether (Realism)</b>
+                </div>
+            </div>
+
+            <div class="setting-item">
+                <label>Default Filename Prefix</label>
+                <input type="text" id="default-name-setting" class="styled-input" placeholder="result" oninput="savePrefix()">
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js?v=13"></script>
+</body>
+</html>
